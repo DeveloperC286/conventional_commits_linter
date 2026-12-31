@@ -1,17 +1,15 @@
 use super::*;
 
-static NO_DESCRIPTION_REGEX: OnceLock<Regex> = OnceLock::new();
+static NO_DESCRIPTION_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"{}([[:space:]]*($|\n))",
+        *IGNORE_TYPE_AND_SCOPE_LINTING_ERRORS,
+    ))
+    .unwrap()
+});
 
 pub(crate) fn lint(commit_message: &str) -> Result<(), LintingError> {
-    let regex = NO_DESCRIPTION_REGEX.get_or_init(|| {
-        Regex::new(&format!(
-            r"{}([[:space:]]*($|\n))",
-            ignore_type_and_scope_linting_errors(),
-        ))
-        .unwrap()
-    });
-
-    match regex.is_match(commit_message) {
+    match NO_DESCRIPTION_REGEX.is_match(commit_message) {
         true => Err(LintingError::NoDescriptionAfterTypeAndScope),
         false => Ok(()),
     }

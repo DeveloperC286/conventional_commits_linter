@@ -1,4 +1,4 @@
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 pub(super) const PRECEDING_WHITESPACE: &str = "^([[:space:]])";
 pub(super) const OPTIONAL_PRECEDING_WHITESPACE: &str = "^([[:space:]])*";
@@ -11,12 +11,8 @@ pub(super) const OPTIONAL_SCOPE: &str = r"(\([[:alpha:]]+(-[[:alpha:]]+)*\))?";
 pub(super) const EMPTY_SCOPE_OR_SCOPE: &str = r"(\(.*\))";
 pub(super) const OPTIONAL_EMPTY_SCOPE_OR_SCOPE: &str = r"(\(.*\))?";
 
-static IGNORE_TYPE_AND_SCOPE_LINTING_ERRORS: OnceLock<String> = OnceLock::new();
-
-pub(super) fn ignore_type_and_scope_linting_errors() -> &'static String {
-    IGNORE_TYPE_AND_SCOPE_LINTING_ERRORS.get_or_init(|| {
-        format!(
-            "{OPTIONAL_PRECEDING_WHITESPACE}{TYPE}{OPTIONAL_EXCLAMATION}{OPTIONAL_EMPTY_SCOPE_OR_SCOPE}{OPTIONAL_EXCLAMATION}:",
-        )
-    })
-}
+pub(super) static IGNORE_TYPE_AND_SCOPE_LINTING_ERRORS: LazyLock<String> = LazyLock::new(|| {
+    format!(
+        "{OPTIONAL_PRECEDING_WHITESPACE}{TYPE}{OPTIONAL_EXCLAMATION}{OPTIONAL_EMPTY_SCOPE_OR_SCOPE}{OPTIONAL_EXCLAMATION}:",
+    )
+});
