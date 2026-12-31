@@ -7,17 +7,15 @@ pub(super) mod no_description_after_type_and_scope;
 pub(super) mod no_space_after_colon_preceding_type_and_scope;
 pub(super) mod preceding_whitespace;
 
-static CONVENTIONAL_COMMITS_REGEX: OnceLock<Regex> = OnceLock::new();
+static CONVENTIONAL_COMMITS_REGEX: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(&format!(
+        r"^{TYPE}{OPTIONAL_SCOPE}{OPTIONAL_EXCLAMATION}: [^[[:space:]]]+"
+    ))
+    .unwrap()
+});
 
 pub(super) fn lint(commit_message: &str) -> Result<(), LintingError> {
-    let regex = CONVENTIONAL_COMMITS_REGEX.get_or_init(|| {
-        Regex::new(&format!(
-            r"^{TYPE}{OPTIONAL_SCOPE}{OPTIONAL_EXCLAMATION}: [^[[:space:]]]+"
-        ))
-        .unwrap()
-    });
-
-    match regex.is_match(commit_message) {
+    match CONVENTIONAL_COMMITS_REGEX.is_match(commit_message) {
         true => Ok(()),
         false => Err(LintingError::NonConventionalCommitsSpecification),
     }
