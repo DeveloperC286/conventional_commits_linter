@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.17.3 (2027-01-01)
+
+## What's Changed
+* chore(deps): update rust crate anyhow to v1.0.106 by @renovate[bot] in https://github.com/DeveloperC286/conventional_commits_linter/pull/577
+
+
+**Full Changelog**: https://github.com/DeveloperC286/conventional_commits_linter/compare/v0.17.2...v0.17.3
+
 ## 0.17.2 (2026-12-31)
 
 ## What's Changed
